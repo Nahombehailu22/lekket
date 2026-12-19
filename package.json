@@ -1,0 +1,16 @@
+{
+  "name": "lekket",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "sample": "node scripts/generate-sample.mjs > sample/demo-sacco-loans.csv",
+    "coverage": "node scripts/coverage.mjs",
+    "bench": "node scripts/benchmark.mjs"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

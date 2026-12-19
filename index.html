@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekket · loan health check for savings cooperatives</title>
+<meta name="description" content="Upload a SACCO loan register and get portfolio at risk, borrower risk bands with reasons, an honest default-rate bound and a board summary in English and Amharic. Runs fully in the browser.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f5132'/><path d='M8 22h16M10 18v-6M16 18V9M22 18v-4' stroke='%23f3c969' stroke-width='3' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f5132"/><path d="M8 22h16M10 18v-6M16 18V9M22 18v-4" stroke="#f3c969" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><strong>Lekket <span class="am">ልኬት</span></strong><small>Loan health check for savings cooperatives</small></div>
+  </div>
+  <div class="privacy" title="Lekket makes no network requests after the page loads">🔒 Runs in your browser. Member data never leaves this computer.</div>
+</header>
+
+<main>
+  <section id="start" class="card start">
+    <h1>Know which loans need attention before the board meeting.</h1>
+    <p>Drop in the loan register your cooperative already keeps in Excel (saved as CSV). Lekket maps the columns, checks every row, and gives you portfolio at risk, a risk band with reasons for every borrower, and a one-page summary for the board.</p>
+    <label id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept=".csv,text/csv" hidden>
+      <span class="drop-title">Drop a loan register CSV here</span>
+      <span class="drop-sub">or click to choose a file</span>
+    </label>
+    <div class="row">
+      <button id="demo" class="btn primary">Try the demo register (64 synthetic loans)</button>
+      <a class="btn ghost" href="sample/demo-sacco-loans.csv" download>Download the CSV template</a>
+    </div>
+  </section>
+
+  <section id="mapping" class="card hidden">
+    <div class="card-head"><h2>1 · Check the columns</h2><span id="map-status" class="pill"></span></div>
+    <p class="muted">Lekket matched your headings automatically. Change any that are wrong. Starred fields are required.</p>
+    <div id="map-grid" class="map-grid"></div>
+    <div id="problems" class="problems"></div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="card-head"><h2>2 · Portfolio health</h2><span id="asof" class="muted"></span></div>
+      <div id="kpis" class="kpis"></div>
+      <div class="two">
+        <div><h3>Where the money sits, by days past due</h3><div id="ageing"></div></div>
+        <div><h3>Borrowers by risk band</h3><div id="bands"></div></div>
+      </div>
+    </div>
+
+    <div class="card bound">
+      <div class="card-head"><h2>3 · How bad could defaults really be?</h2></div>
+      <div class="two">
+        <div>
+          <p id="bound-text" class="lead"></p>
+          <div class="controls">
+            <label>Confidence <select id="conf"><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+            <label>Loss when a loan defaults <input id="lgd" type="range" min="10" max="100" step="5" value="45"> <output id="lgd-out">45%</output></label>
+          </div>
+          <p class="muted small">A young book with no defaults does not have a zero default rate. Lekket reports the exact one-sided Clopper-Pearson bound, the Bayesian Jeffreys bound and the rule of three, then turns the bound into a stressed loss after offsetting members' savings.</p>
+        </div>
+        <div><div id="bound-chart"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>4 · Early-warning list</h2>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="table-wrap"><table id="table"><thead><tr><th>Member</th><th>Loan</th><th class="num">Balance</th><th class="num">Days late</th><th>Band</th><th>Why</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card summary" id="summary-card">
+      <div class="card-head"><h2>5 · Board summary</h2>
+        <div class="row tight">
+          <div class="seg" role="tablist"><button data-lang="en" class="on">English</button><button data-lang="am">አማርኛ</button></div>
+          <button id="print" class="btn ghost">Print board page</button>
+          <button id="export" class="btn primary">Download scored CSV</button>
+        </div>
+      </div>
+      <ol id="summary"></ol>
+    </div>
+  </section>
+</main>
+<footer>Lekket is open source (MIT). Built for Arbiter Hacks V1. The demo register is synthetic.</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
